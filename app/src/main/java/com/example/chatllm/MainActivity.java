@@ -24,8 +24,6 @@ public class MainActivity extends AppCompatActivity {
         });
         //Ensure preferences are wiped between app closures
         SharedPreferences sharedPreferences = this.getSharedPreferences("session", Context.MODE_PRIVATE);
-        sharedPreferences.edit().remove("current_question").apply();
-        sharedPreferences.edit().remove("answer_given").apply();
-        sharedPreferences.edit().remove("mode").apply();
+        sharedPreferences.edit().remove("username").apply();
     }
 }

@@ -12,6 +12,6 @@ public interface MessageDao {
     @Insert
     void insertMessage(MessageClass message);
 
-    @Query("SELECT * FROM MessageClass ORDER BY timestamp ASC")
-    List<MessageClass> getMessages();
+    @Query("SELECT * FROM MessageClass WHERE username = :username ORDER BY timestamp ASC")
+    List<MessageClass> getMessages(String username);
 }

@@ -29,30 +29,34 @@ public class loginFragment extends Fragment {
         //Get the database
         AppDatabase db = Room.databaseBuilder(getContext(), AppDatabase.class, "account-database").allowMainThreadQueries().build();
 
+        SharedPreferences sharedPreferences = requireContext().getSharedPreferences("session", Context.MODE_PRIVATE);
+
         //Get the UI fields
         EditText usernameEditText = view.findViewById(R.id.usernameEditText);
-        EditText passwordEditText = view.findViewById(R.id.passwordEditText);
         Button loginButton = view.findViewById(R.id.loginButton);
+
 
         //Set the login buttons onclick listener
         loginButton.setOnClickListener(v -> {
             //Get the username and password
             String username = usernameEditText.getText().toString();
-            String password = passwordEditText.getText().toString();
             //Check the database with the username and password, also dont allow empty passwords or usernames
-            if (db.accountDao().attemptLogin(username, password) && !username.isEmpty() && !password.isEmpty()) {
-                //Start a 'session' with this user by saving their username into the shared prefferences
-                SharedPreferences sharedPreferences = requireContext().getSharedPreferences("session", Context.MODE_PRIVATE);
+            if (db.accountDao().attemptLogin(username) && !username.isEmpty()) {
+                //Start a 'session' with this user by saving their username into the shared preferences
                 sharedPreferences.edit().putString("current_user", username).apply();
                 //Transition to the home fragment, with add to back stack so we can pop back here when they log out
                 getParentFragmentManager().beginTransaction().replace(R.id.fragmentContainerView, new HomeFragment()).addToBackStack(null).commit();
             }
-        });
-
-        //Bind the sign up button to transition to the sign up fragment
-        Button signUpButton = view.findViewById(R.id.signUpButton);
-        signUpButton.setOnClickListener(v -> {
-            getParentFragmentManager().beginTransaction().replace(R.id.fragmentContainerView, new signUpFragment()).addToBackStack(null).commit();
+            else {
+                if (!username.isEmpty())
+                {
+                    //If the username didn't exist, create it and save the preference
+                    db.accountDao().newAccount(new UserAccount(username));
+                    sharedPreferences.edit().putString("current_user", username).apply();
+                    //Transition to the home fragment, with add to back stack so we can pop back here when they log out
+                    getParentFragmentManager().beginTransaction().replace(R.id.fragmentContainerView, new HomeFragment()).addToBackStack(null).commit();
+                }
+            }
         });
         return view;
     }

@@ -6,20 +6,12 @@ import androidx.room.PrimaryKey;
 
 @Entity
 public class UserAccount {
-    //A user account, stores username and password
+    //A user account, stores username
     @NonNull
     @PrimaryKey
     public String username;
-    //Mmm... unenecrypted string password...
-
-    public String password;
-    public String interests;
-    public String email;
-    public UserAccount(String username, String password, String interests, String email)
+    public UserAccount(String username)
     {
         this.username = username;
-        this.password = password;
-        this.interests = interests;
-        this.email = email;
     }
 }
